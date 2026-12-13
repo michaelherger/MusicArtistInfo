@@ -91,11 +91,6 @@ sub initPlugin {
 			match => qr/images-amazon\.com/,
 			func  => \&_amazonImgProxy,
 		);
-
-		Slim::Web::ImageProxy->registerHandler(
-			match => qr/upload\.wikimedia\.org/,
-			func  => \&_wikimediaImgProxy,
-		);
 	}
 
 	if (main::WEBUI) {
@@ -402,31 +397,6 @@ sub _amazonImgProxy { if (CAN_IMAGEPROXY) {
 
 	my $size = minSize(Slim::Web::Graphics->parseSpec($spec)) || 500;
 	$url =~ s/\._SL\d+_\./._SL${size}_./;
-
-	#main::DEBUGLOG && $log->debug("Artwork file url is '$url'");
-
-	return $url;
-} }
-
-sub _wikimediaImgProxy { if (CAN_IMAGEPROXY) {
-	my ($url, $spec) = @_;
-
-	#main::DEBUGLOG && $log->debug("Artwork for $url, $spec");
-
-	my $size = minSize(Slim::Web::Graphics->parseSpec($spec)) || 500;
-
-	# if url comes with resizing parameters already, only replace the size
-	# http://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/Radio_SRF_3.svg/500px-Radio_SRF_3.svg.png
-	if ( $url =~ m|/thumb/.*/\d+px|i ) {
-		$url =~ s/\/\d+px/\/$1${size}px/;
-	}
-	# otherwise fix url to get resized image
-	# http://upload.wikimedia.org/wikipedia/commons/e/ee/Radio_SRF_3.svg
-	elsif (my ($img) = $url =~ /\/([^\/]*?\.(?:jpe?g|png|svg|gif))$/) {
-		$url =~ s/(\/commons\/)/${1}thumb\//;
-		$url =~ s/$img/$img\/${size}px-$img/;
-		$url =~ s/(\.svg)$/$1.png/;
-	}
 
 	#main::DEBUGLOG && $log->debug("Artwork file url is '$url'");
 
